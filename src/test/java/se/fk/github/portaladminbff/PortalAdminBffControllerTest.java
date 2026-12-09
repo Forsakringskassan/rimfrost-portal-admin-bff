@@ -11,6 +11,7 @@ import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.empty;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.nullValue;
 
 @QuarkusTest
 @QuarkusTestResource(OulManagementWireMock.class)
@@ -58,7 +59,7 @@ class PortalAdminBffControllerTest
                               "verksamhetslogik": "VAB",
                               "url": "",
                               "individer": [],
-                              "handlaggar_id": {"typ_id": "abc", "varde": "19901010-1234"},
+                              "handlaggar_id": {"typId": "abc", "varde": "19901010-1234"},
                               "planerad_till": "2025-02-01",
                               "utford": null,
                               "erbjudande": {"id": "e2", "namn": "Erbjudande 2"}
@@ -95,7 +96,7 @@ class PortalAdminBffControllerTest
    }
 
    @Test
-   void getAllTasks_mapsHandlaggarIdWithSnakeCaseTypId()
+   void getAllTasks_mapsHandlaggarIdWithCamelCaseTypId()
    {
       OulManagementWireMock.server.stubFor(
             get(urlPathEqualTo("/uppgifter"))
@@ -113,7 +114,7 @@ class PortalAdminBffControllerTest
                             "verksamhetslogik": "VAB",
                             "url": "",
                             "individer": [],
-                            "handlaggar_id": {"typ_id": "kortnummer", "varde": "12345"},
+                            "handlaggar_id": {"typId": "kortnummer", "varde": "12345"},
                             "planerad_till": null,
                             "utford": null,
                             "erbjudande": {"id": "e3", "namn": "Erbjudande 3"}
@@ -126,6 +127,42 @@ class PortalAdminBffControllerTest
             .then()
             .statusCode(200)
             .body("operativa_uppgifter[0].handlaggarId.typId", equalTo("kortnummer"))
+            .body("operativa_uppgifter[0].handlaggarId.varde", equalTo("12345"));
+   }
+
+   @Test
+   void getAllTasks_doesNotReadLegacySnakeCaseTypId()
+   {
+      // Gamla fältnamnet typ_id stöds inte längre (IDN-NFR-01.1)
+      OulManagementWireMock.server.stubFor(
+            get(urlPathEqualTo("/uppgifter"))
+                  .willReturn(okJson("""
+                        {
+                          "total": 1,
+                          "items": [{
+                            "uppgift_id": "ddd-004",
+                            "handlaggning_id": "h-004",
+                            "skapad": "2025-01-13",
+                            "status": "Tilldelad",
+                            "regel": "RTF_MANUELL",
+                            "roll": "Handläggning",
+                            "beskrivning": "Test",
+                            "verksamhetslogik": "VAB",
+                            "url": "",
+                            "individer": [],
+                            "handlaggar_id": {"typ_id": "kortnummer", "varde": "12345"},
+                            "planerad_till": null,
+                            "utford": null,
+                            "erbjudande": {"id": "e4", "namn": "Erbjudande 4"}
+                          }]
+                        }
+                        """)));
+
+      given()
+            .when().get("/admin/tasks")
+            .then()
+            .statusCode(200)
+            .body("operativa_uppgifter[0].handlaggarId.typId", nullValue())
             .body("operativa_uppgifter[0].handlaggarId.varde", equalTo("12345"));
    }
 
@@ -235,7 +272,7 @@ class PortalAdminBffControllerTest
                           "verksamhetslogik": "VAB",
                           "url": "",
                           "individer": [],
-                          "handlaggar_id": {"typ_id": "kortnummer", "varde": "12345"},
+                          "handlaggar_id": {"typId": "kortnummer", "varde": "12345"},
                           "planerad_till": null,
                           "utford": null,
                           "erbjudande": {"id": "e1", "namn": "Erbjudande 1"}
@@ -255,12 +292,14 @@ class PortalAdminBffControllerTest
    }
 
    @Test
-   void updateUppgift_forwardsHandlaggarIdAsSnakeCase()
+   void updateUppgift_forwardsHandlaggarIdWithExactOulJson()
    {
       OulManagementWireMock.server.stubFor(
             patch(urlPathEqualTo("/uppgifter/test-002"))
-                  .withRequestBody(matchingJsonPath("$.handlaggar_id.typ_id", WireMock.equalTo("kortnummer")))
-                  .withRequestBody(matchingJsonPath("$.handlaggar_id.varde", WireMock.equalTo("99999")))
+                  // Exakt JSON enligt Idtyp i oul-management-openapi 2.0.0 (IDN-NFR-01.2)
+                  .withRequestBody(equalToJson("""
+                        {"handlaggar_id": {"typId": "kortnummer", "varde": "99999"}}
+                        """))
                   .willReturn(okJson("""
                         {
                           "uppgift_id": "test-002",
@@ -273,7 +312,7 @@ class PortalAdminBffControllerTest
                           "verksamhetslogik": "VAB",
                           "url": "",
                           "individer": [],
-                          "handlaggar_id": {"typ_id": "kortnummer", "varde": "99999"},
+                          "handlaggar_id": {"typId": "kortnummer", "varde": "99999"},
                           "planerad_till": null,
                           "utford": null,
                           "erbjudande": {"id": "e1", "namn": "Erbjudande 1"}

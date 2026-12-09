@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 public class OulIdtyp
 {
-   @JsonProperty("typ_id")
+   @JsonProperty("typId")
    public String typId;
    public String varde;
 }
