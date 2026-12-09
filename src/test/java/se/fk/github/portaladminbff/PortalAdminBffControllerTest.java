@@ -113,7 +113,7 @@ class PortalAdminBffControllerTest
                             "beskrivning": "Test",
                             "verksamhetslogik": "VAB",
                             "url": "",
-                            "individer": [],
+                            "individer": [{"typId": "personnummer", "varde": "19900101-1234"}],
                             "handlaggar_id": {"typId": "kortnummer", "varde": "12345"},
                             "planerad_till": null,
                             "utford": null,
@@ -127,13 +127,15 @@ class PortalAdminBffControllerTest
             .then()
             .statusCode(200)
             .body("operativa_uppgifter[0].handlaggarId.typId", equalTo("kortnummer"))
-            .body("operativa_uppgifter[0].handlaggarId.varde", equalTo("12345"));
+            .body("operativa_uppgifter[0].handlaggarId.varde", equalTo("12345"))
+            .body("operativa_uppgifter[0].individer[0].typId", equalTo("personnummer"))
+            .body("operativa_uppgifter[0].individer[0].varde", equalTo("19900101-1234"));
    }
 
    @Test
    void getAllTasks_doesNotReadLegacySnakeCaseTypId()
    {
-      // Gamla fältnamnet typ_id stöds inte längre (IDN-NFR-01.1)
+      // Gamla fältnamnet typ_id stöds inte längre (PABF-FR-01.5). UppgiftMapper loggar en varning.
       OulManagementWireMock.server.stubFor(
             get(urlPathEqualTo("/uppgifter"))
                   .willReturn(okJson("""
@@ -296,7 +298,7 @@ class PortalAdminBffControllerTest
    {
       OulManagementWireMock.server.stubFor(
             patch(urlPathEqualTo("/uppgifter/test-002"))
-                  // Exakt JSON enligt Idtyp i oul-management-openapi 2.0.0 (IDN-NFR-01.2)
+                  // Exakt JSON enligt Idtyp i oul-management-openapi 2.0.0 (PABF-FR-01.5)
                   .withRequestBody(equalToJson("""
                         {"handlaggar_id": {"typId": "kortnummer", "varde": "99999"}}
                         """))
