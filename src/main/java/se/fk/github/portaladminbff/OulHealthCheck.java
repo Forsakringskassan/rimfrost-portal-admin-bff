@@ -14,7 +14,7 @@ import java.net.URL;
 public class OulHealthCheck implements HealthCheck
 {
 
-   @ConfigProperty(name = "quarkus.rest-client.oul.url")
+   @ConfigProperty(name = "quarkus.rest-client.oul-management.url")
    String oulUrl;
 
    @Override

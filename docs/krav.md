@@ -25,8 +25,7 @@ OUL-administrationstjänstens interna datamodell och namngivningskonvention.
 - **PABF-FR-01.1** BFF:n ska kunna hämta samtliga operativa uppgifter från OUL:s
   administrationstjänst, med ett konfigurerbart maxantal per anrop.
 - **PABF-FR-01.2** Uppgiftsdata ska normaliseras till ett konsekvent, frontend-vänligt format
-  innan det returneras, inklusive att alltid returnera tomsträng istället för utelämnat värde
-  för planerings- och utförandetidpunkter.
+  innan det returneras, inklusive att utelämna planerings- och utförandetidpunkter samt handläggare ifall de saknar värde.
 - **PABF-FR-01.3** BFF:n ska kunna ta bort tilldelningen av en angiven uppgift.
 - **PABF-FR-01.4** BFF:n ska kunna uppdatera en uppgifts tilldelade handläggare.
 
@@ -72,7 +71,8 @@ OUL-administrationstjänstens interna datamodell och namngivningskonvention.
 
 | API | Målgrupp | Specifikationsartefakt |
 |---|---|---|
-| Portal Admin BFF REST-API | Portal Admin Frontend | Definieras i denna tjänst (ingen extern OpenAPI-specifikation ännu) |
+| Portal Admin BFF REST-API | Portal Admin Frontend | `rimfrost-portal-admin-bff-openapi-jaxrs-spec` |
+| OUL management REST-API | BFF | `rimfrost-service-oul-management-api-jaxrs-spec` |
 
 ---
 
@@ -80,5 +80,4 @@ OUL-administrationstjänstens interna datamodell och namngivningskonvention.
 
 Portal Admin BFF integrerar mot OUL:s administrationstjänst för både uppgiftsdata och
 sorteringsordningar. Den lagrar inget tillstånd själv — all data ägs och persisteras
-bakomliggande. En sekundär, ej färdig integrationsväg mot en annan OUL-tjänst finns förberedd
-i väntan på en framtida administrationsändpunkt för uppgifter där.
+bakomliggande.

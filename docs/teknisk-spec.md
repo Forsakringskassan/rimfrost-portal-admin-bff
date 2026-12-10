@@ -2,25 +2,25 @@
 
 ## Översikt
 
-Synkron REST BFF utan egen datalagring och utan meddelandeintegration. Primärt uppströmsberoende
-är OUL:s administrationstjänst (`oul-management`). Ett sekundärt REST-klientberoende mot en
-annan OUL-tjänst finns registrerat men används idag endast av hälsokontrollen.
+Synkron REST BFF utan egen datalagring och utan meddelandeintegration. Enda uppströmsberoende
+är OUL:s administrationstjänst (`oul-management`).
 
 ## Komponentstruktur
 
 ```text
 src/main/java/se/fk/github/portaladminbff
-├── PortalAdminBffController   # REST-ändpunkter mot admin-frontend
-├── OulManagementClient        # REST-klient mot oul-management (primär integration)
-├── OulClient                  # REST-klient mot oul (registrerad, ej kopplad in i kontrollern)
-├── UppgiftMapper               # Snake_case (OUL) -> camelCase (frontend) + null-normalisering
-├── OulHealthCheck              # Readiness-koll mot "oul"-tjänsten
-└── model/                     # DTO:er (Raw*/Oul*-varianter = uppströms form)
+├── PortalAdminBffController             # REST-ändpunkter mot admin-frontend
+├── mapper/PortalAdminBffMapper                 # OUL-modeller <-> BFF-modeller (genererade från OpenAPI)
+├── OulHealthCheck                       # Readiness-koll mot oul-management
+├── mapper/SorteringsordningEntryMapper    # Mappning av sorteringsordningsposter och constraints
+├── integration/OulManagementClient      # REST-klient mot oul-management
+├── integration/MissingResponseClientFilter # Gör uteblivet svar till ProcessingException (502)
+└── errorhandling/                       # GlobalExceptionMapper och felklasser
 ```
 
 ## API-specifikationer
 
-Ingen extern OpenAPI-specifikation — kontraktet definieras av kontrollerklassen i denna tjänst.
+OpenAPI specifikation tillhandahålls av `rimfrost-portal-admin-bff-openapi-jaxrs-spec` beroende.
 
 | Metod | Sökväg | Beskrivning |
 |---|---|---|
@@ -33,8 +33,8 @@ Ingen extern OpenAPI-specifikation — kontraktet definieras av kontrollerklasse
 | GET | `/admin/sorteringsordning/{id}` | Hämta sorteringsordning |
 | PUT | `/admin/sorteringsordning/{id}` | Uppdatera sorteringsordning |
 | DELETE | `/admin/sorteringsordning/{id}` | Ta bort sorteringsordning |
-| PUT | `/admin/sorteringsordning/{id}/default` | Sätt som standard |
-| GET | `/admin/sorteringsordning/default` | Hämta standardsorteringsordning |
+| PUT | `/admin/sorteringsordning/{id}/aktiv` | Sätt som standard |
+| GET | `/admin/sorteringsordning/aktiv` | Hämta standardsorteringsordning |
 | POST | `/admin/sorteringsordning/preview` | Förhandsgranska matchande uppgifter |
 
 ## Kafka-integration
@@ -46,12 +46,11 @@ Ingen. Tjänsten har ingen meddelandeintegration.
 | Egenskap | Beskrivning | Standardvärde |
 |---|---|---|
 | `quarkus.rest-client.oul-management.url` (`BE_OUL_MANAGEMENT_URL`) | Bas-URL till oul-management | `http://localhost:8889` |
-| `quarkus.rest-client.oul.url` (`BE_OUL_URL`) | Bas-URL till sekundär OUL-tjänst (endast hälsokontroll) | `http://localhost:8889` |
 | `portal.admin.tasks.limit` | Maxantal uppgifter per anrop till `/admin/tasks` | `500` |
 
 ## Liveness
 
-`/q/health`, `/q/health/ready` (inkl. "oul-backend"-koll), `/q/health/live`.
+`/q/health`, `/q/health/ready` (inkl. "oul-backend"-koll mot oul-management), `/q/health/live`.
 
 ## Kända begränsningar och framtida arbete
 
@@ -60,5 +59,4 @@ Ingen. Tjänsten har ingen meddelandeintegration.
 | Felhantering är inkonsekvent mellan ändpunkter — endast uppgiftslistningen hanterar otillgänglig uppströmstjänst gracefult | Enhetliggör felhanteringen för samtliga ändpunkter |
 | `GET /admin/sorteringsordning` saknar felhantering helt | Lägg till motsvarande felhantering som övriga ändpunkter |
 | Ingen indatavalidering trots att valideringsbibliotek är tillgängligt | Lägg till validering på inkommande specifikationer |
-| Sekundär OUL-klient är oanvänd i praktiken, väntar på en administrationsändpunkt för uppgifter i den tjänsten | Koppla in eller ta bort när beslut är taget |
 | `/admin/tasks` saknar egentlig paginering mot frontend, begränsas av en hårdkodad maxgräns | Inför paginering om uppgiftsvolymen växer förbi gränsen |

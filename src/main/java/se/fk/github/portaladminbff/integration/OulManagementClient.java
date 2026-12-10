@@ -3,12 +3,14 @@ package se.fk.github.portaladminbff.integration;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import org.eclipse.microprofile.rest.client.inject.RegisterRestClient;
-import se.fk.github.portaladminbff.model.OulSorteringsordningPage;
-import se.fk.github.portaladminbff.model.OulSorteringsordningResponse;
-import se.fk.github.portaladminbff.model.OulSorteringsordningSpec;
-import se.fk.github.portaladminbff.model.OulUpdateUppgiftRequest;
-import se.fk.github.portaladminbff.model.OulUppgiftPage;
-import se.fk.github.portaladminbff.model.RawOperativUppgift;
+import se.fk.rimfrost.oul.management.jaxrsspec.controllers.generatedsource.model.OperativUppgift;
+import se.fk.rimfrost.oul.management.jaxrsspec.controllers.generatedsource.model.SorteringsordningPage;
+import se.fk.rimfrost.oul.management.jaxrsspec.controllers.generatedsource.model.SorteringsordningResponse;
+import se.fk.rimfrost.oul.management.jaxrsspec.controllers.generatedsource.model.SorteringsordningSpec;
+import se.fk.rimfrost.oul.management.jaxrsspec.controllers.generatedsource.model.UpdateUppgiftRequest;
+import se.fk.rimfrost.oul.management.jaxrsspec.controllers.generatedsource.model.UppgiftPage;
+
+import java.util.UUID;
 
 @RegisterRestClient(configKey = "oul-management")
 @Produces(MediaType.APPLICATION_JSON)
@@ -17,56 +19,56 @@ public interface OulManagementClient
 {
    @GET
    @Path("/uppgifter")
-   OulUppgiftPage getUppgifter(
+   UppgiftPage getUppgifter(
          @QueryParam("limit") int limit,
          @QueryParam("offset") int offset);
 
    @GET
    @Path("/sorteringsordning")
-   OulSorteringsordningPage getSorteringsordningar(
+   SorteringsordningPage getSorteringsordningar(
          @QueryParam("limit") int limit,
          @QueryParam("offset") int offset);
 
    @POST
    @Path("/sorteringsordning")
-   OulSorteringsordningResponse createSorteringsordning(OulSorteringsordningSpec spec);
+   SorteringsordningResponse createSorteringsordning(SorteringsordningSpec spec);
 
    @GET
    @Path("/sorteringsordning/aktiv")
-   OulSorteringsordningResponse getAktivSorteringsordning();
+   SorteringsordningResponse getAktivSorteringsordning();
 
    @GET
    @Path("/sorteringsordning/{id}")
-   OulSorteringsordningResponse getSorteringsordning(@PathParam("id") String id);
+   SorteringsordningResponse getSorteringsordning(@PathParam("id") UUID id);
 
    @PATCH
    @Path("/uppgifter/{id}")
-   RawOperativUppgift patchUppgift(
-         @PathParam("id") String id,
-         OulUpdateUppgiftRequest request);
+   OperativUppgift patchUppgift(
+         @PathParam("id") UUID id,
+         UpdateUppgiftRequest request);
 
    @PUT
    @Path("/sorteringsordning/{id}/aktiv")
-   void setAktivSorteringsordning(@PathParam("id") String id);
+   void setAktivSorteringsordning(@PathParam("id") UUID id);
 
    @PUT
    @Path("/sorteringsordning/{id}")
-   OulSorteringsordningResponse updateSorteringsordning(
-         @PathParam("id") String id,
-         OulSorteringsordningSpec spec);
+   SorteringsordningResponse updateSorteringsordning(
+         @PathParam("id") UUID id,
+         SorteringsordningSpec spec);
 
    @DELETE
    @Path("/sorteringsordning/{id}")
-   void deleteSorteringsordning(@PathParam("id") String id);
+   void deleteSorteringsordning(@PathParam("id") UUID id);
 
    @POST
    @Path("/uppgifter/{id}/unassign")
-   RawOperativUppgift unassignUppgift(@PathParam("id") String id);
+   OperativUppgift unassignUppgift(@PathParam("id") UUID id);
 
    @POST
    @Path("/sorteringsordning/preview")
-   OulUppgiftPage previewSorteringsordning(
+   UppgiftPage previewSorteringsordning(
          @QueryParam("limit") int limit,
          @QueryParam("offset") int offset,
-         OulSorteringsordningSpec spec);
+         SorteringsordningSpec spec);
 }
