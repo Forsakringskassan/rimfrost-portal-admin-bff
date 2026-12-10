@@ -15,7 +15,6 @@ import static org.hamcrest.Matchers.empty;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasKey;
 import static org.hamcrest.Matchers.hasSize;
-import static org.hamcrest.Matchers.nullValue;
 import static org.hamcrest.Matchers.not;
 
 @QuarkusTest
@@ -144,7 +143,7 @@ class PortalAdminBffControllerTest
    }
 
    @Test
-   void getAllTasks_doesNotReadLegacySnakeCaseTypId()
+   void getAllTasks_failsLoudlyOnLegacySnakeCaseTypId()
    {
       OulManagementWireMock.server.stubFor(
             get(urlPathEqualTo("/uppgifter"))
@@ -152,8 +151,8 @@ class PortalAdminBffControllerTest
                         {
                           "total": 1,
                           "items": [{
-                            "uppgift_id": "ddd-004",
-                            "handlaggning_id": "h-004",
+                            "uppgift_id": "5f0c2d8e-3b7a-4e1f-9c6d-2a8b4e7f1d03",
+                            "handlaggning_id": "c4e9a1b2-7d3f-4a6e-8b5c-1f2e3d4a5b6c",
                             "skapad": "2025-01-13",
                             "status": "Tilldelad",
                             "regel": "RTF_MANUELL",
@@ -173,9 +172,7 @@ class PortalAdminBffControllerTest
       given()
             .when().get("/admin/tasks")
             .then()
-            .statusCode(200)
-            .body("operativaUppgifter[0].handlaggarId.typId", nullValue())
-            .body("operativaUppgifter[0].handlaggarId.varde", equalTo("12345"));
+            .statusCode(502);
    }
 
    @Test

@@ -2,8 +2,6 @@ package se.fk.github.portaladminbff.mapper;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import se.fk.github.portaladminbff.errorhandling.ClientRequestException;
 import se.fk.github.portaladminbff.errorhandling.UpstreamResponseException;
 import se.fk.rimfrost.oul.management.jaxrsspec.controllers.generatedsource.model.Idtyp;
@@ -19,8 +17,6 @@ import se.fk.rimfrost.portal.admin.bff.jaxrsspec.controllers.generatedsource.mod
 @ApplicationScoped
 public class PortalAdminBffMapper
 {
-   private static final Logger LOGGER = LoggerFactory.getLogger(PortalAdminBffMapper.class);
-
    @Inject
    SorteringsordningEntryMapper sorteringsordningEntryMapper;
 
@@ -67,10 +63,6 @@ public class PortalAdminBffMapper
       result.setHandlaggningId(oulOperativUppgift.getHandlaggningId());
       result.setSkapad(oulOperativUppgift.getSkapad());
       result.setStatus(oulOperativUppgift.getStatus());
-      if (oulOperativUppgift.getHandlaggarId() != null && oulOperativUppgift.getHandlaggarId().getTypId() == null)
-      {
-         LOGGER.warn("handlaggar_id without typId from OUL for uppgift {}", oulOperativUppgift.getUppgiftId());
-      }
       result.setHandlaggarId(toHandlaggarId(oulOperativUppgift.getHandlaggarId()));
       result.setPlaneradTill(oulOperativUppgift.getPlaneradTill());
       result.setUtford(oulOperativUppgift.getUtford());
