@@ -106,7 +106,7 @@ class PortalAdminBffControllerTest
    }
 
    @Test
-   void getAllTasks_mapsHandlaggarId()
+   void getAllTasks_mapsHandlaggarIdWithCamelCaseTypId()
    {
       OulManagementWireMock.server.stubFor(
             get(urlPathEqualTo("/uppgifter"))
@@ -123,7 +123,7 @@ class PortalAdminBffControllerTest
                             "beskrivning": "Test",
                             "verksamhetslogik": "VAB",
                             "url": "",
-                            "individer": [],
+                            "individer": [{"typId": "personnummer", "varde": "19900101-1234"}],
                             "handlaggar_id": {"typId": "kortnummer", "varde": "12345"},
                             "planerad_till": null,
                             "utford": null,
@@ -137,7 +137,42 @@ class PortalAdminBffControllerTest
             .then()
             .statusCode(200)
             .body("operativaUppgifter[0].handlaggarId.typId", equalTo("kortnummer"))
-            .body("operativaUppgifter[0].handlaggarId.varde", equalTo("12345"));
+            .body("operativaUppgifter[0].handlaggarId.varde", equalTo("12345"))
+            .body("operativaUppgifter[0].individer[0].typId", equalTo("personnummer"))
+            .body("operativaUppgifter[0].individer[0].varde", equalTo("19900101-1234"));
+   }
+
+   @Test
+   void getAllTasks_failsLoudlyOnLegacySnakeCaseTypId()
+   {
+      OulManagementWireMock.server.stubFor(
+            get(urlPathEqualTo("/uppgifter"))
+                  .willReturn(okJson("""
+                        {
+                          "total": 1,
+                          "items": [{
+                            "uppgift_id": "5f0c2d8e-3b7a-4e1f-9c6d-2a8b4e7f1d03",
+                            "handlaggning_id": "c4e9a1b2-7d3f-4a6e-8b5c-1f2e3d4a5b6c",
+                            "skapad": "2025-01-13",
+                            "status": "Tilldelad",
+                            "regel": "RTF_MANUELL",
+                            "roll": "Handläggning",
+                            "beskrivning": "Test",
+                            "verksamhetslogik": "VAB",
+                            "url": "",
+                            "individer": [],
+                            "handlaggar_id": {"typ_id": "kortnummer", "varde": "12345"},
+                            "planerad_till": null,
+                            "utford": null,
+                            "erbjudande": {"id": "e4", "namn": "Erbjudande 4"}
+                          }]
+                        }
+                        """)));
+
+      given()
+            .when().get("/admin/tasks")
+            .then()
+            .statusCode(502);
    }
 
    @Test
@@ -269,14 +304,15 @@ class PortalAdminBffControllerTest
    }
 
    @Test
-   void updateUppgift_forwardsHandlaggarIdAsSnakeCase()
+   void updateUppgift_forwardsHandlaggarIdWithExactOulJson()
    {
       var uppgiftId = UUID.randomUUID();
 
       OulManagementWireMock.server.stubFor(
             patch(urlPathEqualTo("/uppgifter/" + uppgiftId))
-                  .withRequestBody(matchingJsonPath("$.handlaggar_id.typId", WireMock.equalTo("kortnummer")))
-                  .withRequestBody(matchingJsonPath("$.handlaggar_id.varde", WireMock.equalTo("99999")))
+                  .withRequestBody(equalToJson("""
+                        {"handlaggar_id": {"typId": "kortnummer", "varde": "99999"}}
+                        """, true, true))
                   .willReturn(okJson("""
                         {
                           "uppgift_id": "%s",

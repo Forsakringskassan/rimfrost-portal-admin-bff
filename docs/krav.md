@@ -28,6 +28,9 @@ OUL-administrationstjänstens interna datamodell och namngivningskonvention.
   innan det returneras, inklusive att utelämna planerings- och utförandetidpunkter samt handläggare ifall de saknar värde.
 - **PABF-FR-01.3** BFF:n ska kunna ta bort tilldelningen av en angiven uppgift.
 - **PABF-FR-01.4** BFF:n ska kunna uppdatera en uppgifts tilldelade handläggare.
+- **PABF-FR-01.5** Handläggaridentiteten (`handlaggar_id`) ska läsas och skrivas mot OUL:s
+  administrationstjänst som `Idtyp` med fälten `typId` och `varde`, enligt
+  `rimfrost-service-oul-management-openapi` 2.0.0 och senare. Det gamla fältnamnet `typ_id` stöds inte.
 
 ### PABF-FR-02 — Sorteringsordningar
 
