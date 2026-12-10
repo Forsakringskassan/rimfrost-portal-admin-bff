@@ -2,6 +2,14 @@
 
 Changelog of rimfrost-portal-admin-bff.
 
+## 0.1.0 (2026-12-10)
+
+### Features
+
+-  Use openapi from rimfrost-portal-admin-bff-openapi ([e308b](https://github.com/Forsakringskassan/rimfrost-portal-admin-bff/commit/e308b0edfc1f231) Lars Persson)  
+
+## rimfrost-1_3 (2026-11-04)
+
 ## 0.0.5 (2026-11-04)
 
 ### Bug Fixes
