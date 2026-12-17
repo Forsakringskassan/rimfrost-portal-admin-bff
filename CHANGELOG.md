@@ -2,6 +2,35 @@
 
 Changelog of rimfrost-portal-admin-bff.
 
+## 1.0.0 (2026-12-10)
+
+### Breaking changes
+
+-  read and write typId in Idtyp against OUL management (FKPOC-1604) ([2f98c](https://github.com/Forsakringskassan/rimfrost-portal-admin-bff/commit/2f98cd73ba8231c) LisaWedin_Ductus)  
+
+### Features
+
+-  read and write typId in Idtyp against OUL management (FKPOC-1604) ([2f98c](https://github.com/Forsakringskassan/rimfrost-portal-admin-bff/commit/2f98cd73ba8231c) LisaWedin_Ductus)  
+
+### Bug Fixes
+
+-  expect 502 on legacy typ_id after generated OUL models (FKPOC-1604) ([d245a](https://github.com/Forsakringskassan/rimfrost-portal-admin-bff/commit/d245a0ce3e85de5) LisaWedin_Ductus)  
+-  address review comments (FKPOC-1604) ([56d02](https://github.com/Forsakringskassan/rimfrost-portal-admin-bff/commit/56d02f108544fd3) LisaWedin_Ductus)  
+
+### Other changes
+
+**Merge remote-tracking branch 'origin/main' into feat/FKPOC-1604-typid-mot-oul-management**
+
+* # Conflicts: 
+* #	src/main/java/se/fk/github/portaladminbff/UppgiftMapper.java 
+* #	src/main/java/se/fk/github/portaladminbff/model/HandlaggarId.java 
+* #	src/main/java/se/fk/github/portaladminbff/model/OulIdtyp.java 
+* #	src/test/java/se/fk/github/portaladminbff/PortalAdminBffControllerTest.java 
+* Co-authored-by: copilot-swe-agent[bot] &lt;198982749+Copilot@users.noreply.github.com&gt; 
+
+[0445c](https://github.com/Forsakringskassan/rimfrost-portal-admin-bff/commit/0445c744b90e764) LisaWedin-Ductus *2026-12-10 11:32:27*
+
+
 ## 0.1.0 (2026-12-10)
 
 ### Features
