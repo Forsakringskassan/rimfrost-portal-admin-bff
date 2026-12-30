@@ -2,6 +2,12 @@
 
 Changelog of rimfrost-portal-admin-bff.
 
+## 1.0.2 (2026-12-30)
+
+### Bug Fixes
+
+-  bump rimfrost-portal-admin-bff-openapi-jaxrs-spec to 0.3.2 ([a2b99](https://github.com/Forsakringskassan/rimfrost-portal-admin-bff/commit/a2b9926aaed0acf) Ulf Slunga)  
+
 ## 1.0.1 (2026-12-30)
 
 ### Bug Fixes
